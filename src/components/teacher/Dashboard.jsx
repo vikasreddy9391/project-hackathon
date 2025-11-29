@@ -1,26 +1,50 @@
 import React from 'react';
 import { studentAccounts, courses, quizResults } from '../../data/demoData';
 import '../../styles/TeacherComponents.css';
+import CircularProgress from '../common/CircularProgress';
+
+import ApiService from '../../services/ApiService';
 
 const Dashboard = () => {
+  // API Integration State
+  const [quote, setQuote] = React.useState(null);
+  const [quoteLoading, setQuoteLoading] = React.useState(true);
+  const [quoteError, setQuoteError] = React.useState(null);
+
+  const fetchQuote = async () => {
+    setQuoteLoading(true);
+    setQuoteError(null);
+    try {
+      const data = await ApiService.getDailyQuote();
+      setQuote(data);
+    } catch (err) {
+      setQuoteError('Failed to fetch quote');
+    } finally {
+      setQuoteLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchQuote();
+  }, []);
   // Calculate average progress for each student across all courses
   const studentProgress = studentAccounts.map(student => {
     let totalProgress = 0;
     let courseCount = 0;
-    
+
     courses.forEach(course => {
       if (course.progress[student.id]) {
         totalProgress += course.progress[student.id];
         courseCount++;
       }
     });
-    
+
     const avgProgress = courseCount > 0 ? totalProgress / courseCount : 0;
-    
+
     // Get quiz mistakes for this student
     const studentQuizzes = quizResults[student.id] || [];
     const mistakeTopics = new Set();
-    
+
     studentQuizzes.forEach(quiz => {
       if (quiz.mistakes && quiz.mistakes.length > 0) {
         quiz.mistakes.forEach(mistakeId => {
@@ -38,7 +62,7 @@ const Dashboard = () => {
         });
       }
     });
-    
+
     return {
       ...student,
       avgProgress,
@@ -51,7 +75,7 @@ const Dashboard = () => {
       <div className="dashboard-header">
         <h2>Teacher Dashboard</h2>
       </div>
-      
+
       <div className="dashboard-stats">
         <div className="stat-card">
           <div className="stat-icon">👥</div>
@@ -75,7 +99,30 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
-      
+
+      {/* Daily Inspiration (API Integration) */}
+      <div className="dashboard-section" style={{ marginBottom: '2rem', background: 'white', padding: '1.5rem', borderRadius: '12px', boxShadow: 'var(--shadow-sm)' }}>
+        <h3 style={{ marginBottom: '1rem', color: 'var(--text-primary)' }}>Daily Inspiration 💡</h3>
+        {quoteLoading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '1rem' }}>
+            <div className="spinner"></div>
+          </div>
+        ) : quoteError ? (
+          <div className="error-message">
+            Failed to load quote. <button onClick={fetchQuote} style={{ textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer', color: 'inherit' }}>Retry</button>
+          </div>
+        ) : (
+          <div className="quote-card fade-in">
+            <blockquote style={{ fontStyle: 'italic', fontSize: '1.1rem', color: '#475569', borderLeft: '4px solid var(--primary-color)', paddingLeft: '1rem', margin: '0 0 1rem 0' }}>
+              "{quote.quote}"
+            </blockquote>
+            <div style={{ textAlign: 'right', fontWeight: '600', color: 'var(--primary-color)' }}>
+              — {quote.author}
+            </div>
+          </div>
+        )}
+      </div>
+
       <div className="student-progress-section">
         <h3>Student Progress Overview</h3>
         <div className="student-progress-list">
@@ -85,14 +132,8 @@ const Dashboard = () => {
                 <div className="student-name">{student.name}</div>
                 <div className="student-email">{student.email}</div>
               </div>
-              <div className="progress-info">
-                <div className="progress-percentage">{student.avgProgress.toFixed(0)}%</div>
-                <div className="progress-bar">
-                  <div 
-                    className="progress-fill" 
-                    style={{ width: `${student.avgProgress}%` }}
-                  ></div>
-                </div>
+              <div className="progress-info" style={{ flexDirection: 'row', alignItems: 'center', gap: '1rem' }}>
+                <CircularProgress percentage={student.avgProgress} size={50} strokeWidth={5} />
               </div>
               {student.mistakeTopics.length > 0 && (
                 <div className="mistake-topics">
@@ -106,7 +147,7 @@ const Dashboard = () => {
           ))}
         </div>
       </div>
-      
+
       <div className="recent-activity">
         <h3>Recent Activity</h3>
         <div className="activity-list">

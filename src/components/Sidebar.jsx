@@ -1,29 +1,49 @@
 import React from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import '../styles/Sidebar.css';
 
-const Sidebar = ({ role, activeItem, setActiveItem }) => {
+const Sidebar = ({ role }) => {
+  const navigate = useNavigate();
   const studentMenuItems = [
-    { id: 'overview', label: 'Overview', icon: '📊' },
-    { id: 'progress', label: 'Progress', icon: '📈' },
-    { id: 'assignments', label: 'Assignments', icon: '📝' },
-    { id: 'quizzes', label: 'Quizzes', icon: '❓' },
-    { id: 'virtualLab', label: 'Virtual Lab', icon: '💻' }
+    { id: 'overview', label: 'Overview', icon: '📊', path: 'overview' },
+    { id: 'courses', label: 'Courses', icon: '📚', path: 'courses' },
+    { id: 'progress', label: 'Progress', icon: '📈', path: 'progress' },
+    { id: 'assignments', label: 'Assignments', icon: '📝', path: 'assignments' },
+    { id: 'quizzes', label: 'Quizzes', icon: '❓', path: 'quizzes' },
+    { id: 'virtualLab', label: 'Virtual Lab', icon: '💻', path: 'virtual-lab' }
   ];
 
   const teacherMenuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: '📊' },
-    { id: 'students', label: 'Students', icon: '👥' },
-    { id: 'assignments', label: 'Assignments', icon: '📝' },
-    { id: 'progress', label: 'Work Progress', icon: '📈' },
-    { id: 'plagiarism', label: 'Plagiarism', icon: '🔍' },
-    { id: 'community', label: 'Community', icon: '🌐' },
-    { id: 'analytics', label: 'Analytics', icon: '📊' }
+    { id: 'dashboard', label: 'Dashboard', icon: '📊', path: 'dashboard' },
+    { id: 'students', label: 'Students', icon: '👥', path: 'students' },
+    { id: 'assignments', label: 'Assignments', icon: '📝', path: 'assignments' },
+    { id: 'progress', label: 'Work Progress', icon: '📈', path: 'progress' },
   ];
 
-  const menuItems = role === 'teacher' ? teacherMenuItems : studentMenuItems;
+  const adminMenuItems = [
+    { id: 'overview', label: 'Overview', icon: '📊', path: 'overview' },
+    { id: 'users', label: 'Users', icon: '👥', path: 'users' },
+    { id: 'courses', label: 'Courses', icon: '📚', path: 'courses' },
+    { id: 'settings', label: 'Settings', icon: '⚙️', path: 'settings' }
+  ];
+
+  let menuItems;
+  let basePath;
+
+  if (role === 'teacher') {
+    menuItems = teacherMenuItems;
+    basePath = '/teacher-dashboard';
+  } else if (role === 'admin') {
+    menuItems = adminMenuItems;
+    basePath = '/admin-dashboard';
+  } else {
+    menuItems = studentMenuItems;
+    basePath = '/student-dashboard';
+  }
 
   const handleLogout = () => {
     localStorage.removeItem('user');
+    navigate('/');
     window.location.reload();
   };
 
@@ -34,25 +54,29 @@ const Sidebar = ({ role, activeItem, setActiveItem }) => {
           <span className="brand-logo">🎓</span>
           <span className="brand-name">EduPro</span>
         </div>
-        <h2>{role === 'teacher' ? 'Teacher Portal' : 'Student Portal'}</h2>
+        <h2>
+          {role === 'teacher' ? 'Teacher Portal' :
+            role === 'admin' ? 'Admin Portal' :
+              'Student Portal'}
+        </h2>
       </div>
       <div className="sidebar-menu">
         {menuItems.map((item) => (
-          <div
+          <NavLink
             key={item.id}
-            className={`sidebar-item ${activeItem === item.id ? 'active' : ''}`}
-            onClick={() => setActiveItem(item.id)}
+            to={`${basePath}/${item.path}`}
+            className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}
           >
             <span className="sidebar-icon">{item.icon}</span>
             <span className="sidebar-label">{item.label}</span>
-          </div>
+          </NavLink>
         ))}
       </div>
       <div className="sidebar-footer">
-        <div className="sidebar-item" onClick={handleLogout}>
+        <button className="logout-btn" onClick={handleLogout}>
           <span className="sidebar-icon">🚪</span>
-          <span className="sidebar-label">Logout</span>
-        </div>
+          <span>Logout</span>
+        </button>
       </div>
     </div>
   );

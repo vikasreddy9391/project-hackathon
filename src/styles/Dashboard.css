@@ -1,118 +1,144 @@
 .dashboard-container {
   display: flex;
   min-height: 100vh;
-  background: linear-gradient(135deg, #eef2f3 0%, #e0efff 100%);
+  background-color: var(--background-color);
 }
 
 .dashboard-content {
   flex: 1;
-  margin-left: 250px;
-  padding: 24px;
+  margin-left: 260px;
+  padding: 2rem;
   overflow-y: auto;
+  transition: margin-left var(--transition-normal);
 }
 
 .dashboard-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
   color: white;
-  border-radius: 16px;
-  padding: 22px;
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.25);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+  transform: rotate(30deg);
+  pointer-events: none;
 }
 
 .header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 1;
 }
 
 .dashboard-header h1 {
   margin: 0;
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 700;
-  text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.25);
+  color: white;
 }
 
 .role-pill {
-  display: inline-block;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
   font-weight: 600;
   background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(8px);
-}
-
-.role-pill.student {
-  box-shadow: 0 4px 12px rgba(67, 233, 123, 0.3);
-}
-
-.role-pill.teacher {
-  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .header-subtitle {
-  margin-top: 8px;
-  font-size: 16px;
-  opacity: 0.95;
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+  opacity: 0.9;
+  position: relative;
+  z-index: 1;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .header-actions {
-  margin-top: 16px;
+  margin-top: 1.5rem;
   display: flex;
-  gap: 12px;
+  gap: 1rem;
   flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
 }
 
 .action-button {
-  padding: 10px 16px;
+  padding: 0.6rem 1.2rem;
   border: none;
-  border-radius: 10px;
-  color: white;
+  border-radius: var(--radius-lg);
+  color: var(--primary-color);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  transition: all var(--transition-fast);
+  background-color: white;
+  box-shadow: var(--shadow-md);
+  font-size: 0.9rem;
 }
 
 .action-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-lg);
+  background-color: #f8fafc;
 }
 
 .dashboard-main {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
-  padding: 24px;
-  min-height: calc(100vh - 180px);
-  margin-top: 18px;
+  background: var(--surface-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  padding: 2rem;
+  min-height: calc(100vh - 300px);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 @media (max-width: 768px) {
   .dashboard-content {
     margin-left: 70px;
-    padding: 16px;
+    padding: 1rem;
   }
+
   .dashboard-header {
-    border-radius: 12px;
-    padding: 16px;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
   }
+
   .dashboard-header h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
+
   .header-actions {
-    gap: 10px;
+    gap: 0.5rem;
   }
+
   .action-button {
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 14px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
   }
+
   .dashboard-main {
-    border-radius: 12px;
-    padding: 16px;
-    min-height: calc(100vh - 160px);
+    padding: 1.5rem;
   }
 }

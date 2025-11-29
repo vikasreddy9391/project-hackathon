@@ -1,55 +1,43 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Routes, Route, Navigate, useNavigate, Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Dashboard from '../components/teacher/Dashboard';
 import Students from '../components/teacher/Students';
 import Assignments from '../components/teacher/Assignments';
 import Progress from '../components/teacher/Progress';
-import Plagiarism from '../components/teacher/Plagiarism';
-import Community from '../components/teacher/Community';
-import Analytics from '../components/teacher/Analytics';
 import '../styles/Dashboard.css';
 
 const TeacherDashboard = ({ user }) => {
-  const [activeItem, setActiveItem] = useState('dashboard');
-
-  const renderContent = () => {
-    switch (activeItem) {
-      case 'dashboard':
-        return <Dashboard />;
-      case 'students':
-        return <Students />;
-      case 'assignments':
-        return <Assignments />;
-      case 'progress':
-        return <Progress />;
-      case 'plagiarism':
-        return <Plagiarism />;
-      case 'community':
-        return <Community />;
-      case 'analytics':
-        return <Analytics />;
-      default:
-        return <Dashboard />;
-    }
-  };
+  const navigate = useNavigate();
 
   return (
     <div className="dashboard-container">
-      <Sidebar role="teacher" activeItem={activeItem} setActiveItem={setActiveItem} />
+      <Sidebar role="teacher" />
       <div className="dashboard-content">
-        <div className="dashboard-header">
+        <div className="dashboard-header" style={{ background: 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%)' }}>
           <div className="header-top">
-            <h1>Welcome, {user.name}</h1>
-            <span className="role-pill teacher">Teacher</span>
+            <h1>Welcome back, {user.name}! 🍎</h1>
+            <span className="role-pill">Teacher</span>
           </div>
-          <p className="header-subtitle">Manage courses, students, and analytics efficiently.</p>
+          <p className="header-subtitle">Manage your classes and students efficiently.</p>
           <div className="header-actions">
-            <button className="action-button" onClick={() => setActiveItem('students')}>Students</button>
-            <button className="action-button" onClick={() => setActiveItem('assignments')}>Assignments</button>
-            <button className="action-button" onClick={() => setActiveItem('analytics')}>Analytics</button>
+            <Link to="/teacher-dashboard/students" className="action-button" style={{ textDecoration: 'none', display: 'inline-block', textAlign: 'center' }}>
+              Manage Students
+            </Link>
+            <Link to="/teacher-dashboard/assignments" className="action-button" style={{ textDecoration: 'none', display: 'inline-block', textAlign: 'center' }}>
+              Create Assignment
+            </Link>
           </div>
         </div>
-        <div className="dashboard-main">{renderContent()}</div>
+        <div className="dashboard-main fade-in" style={{ animationDelay: '0.1s' }}>
+          <Routes>
+            <Route path="/" element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="students" element={<Students />} />
+            <Route path="assignments" element={<Assignments />} />
+            <Route path="progress" element={<Progress />} />
+          </Routes>
+        </div>
       </div>
     </div>
   );

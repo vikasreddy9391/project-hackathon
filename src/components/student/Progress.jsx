@@ -1,13 +1,37 @@
-import React, { useState } from 'react';
-import { courses } from '../../data/demoData';
+import React, { useState, useEffect } from 'react';
+import DatabaseService from '../../services/DatabaseService';
 import '../../styles/StudentComponents.css';
+import CircularProgress from '../common/CircularProgress';
 
 const Progress = ({ user }) => {
   const [selectedCourse, setSelectedCourse] = useState(null);
+  const [courses, setCourses] = useState(DatabaseService.getCourses());
+
+  useEffect(() => {
+    const unsubscribe = DatabaseService.subscribe('courses', (updatedCourses) => {
+      setCourses(updatedCourses);
+    });
+    return unsubscribe;
+  }, []);
 
   const handleContinue = (course) => {
     setSelectedCourse(course);
   };
+
+  const getCourseStatus = (courseId) => {
+    // Check if user has progress in demo data (legacy enrollment)
+    const course = courses.find(c => c.id === courseId);
+    const hasProgress = course.progress && course.progress[user.id] !== undefined;
+
+    if (hasProgress) return 'enrolled';
+
+    // Check dynamic enrollment status
+    const status = DatabaseService.getUserEnrollmentStatus(user.id, courseId);
+    if (status === 'approved') return 'enrolled';
+    return status;
+  };
+
+  const myCourses = courses.filter(c => getCourseStatus(c.id) === 'enrolled');
 
   const renderTopics = () => {
     if (!selectedCourse) return null;
@@ -42,30 +66,25 @@ const Progress = ({ user }) => {
   return (
     <div className="progress-container">
       <div className="section-header">
-        <h2>My Courses</h2>
+        <h2>My Learning Progress</h2>
       </div>
 
       <div className="course-grid">
-        {courses.map(course => (
+        {myCourses.length > 0 ? myCourses.map(course => (
           <div key={course.id} className="course-card">
             <div className="course-header">
               <h3>{course.title}</h3>
+              <span className="badge badge-success">Enrolled</span>
             </div>
             <div className="course-body">
               <div className="course-description">{course.description}</div>
-              <div className="course-progress">
+              <div className="course-progress" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <div className="progress-info">
                   <span>Progress</span>
-                  <span>{course.progress[user.id] || 0}%</span>
                 </div>
-                <div className="progress-bar">
-                  <div 
-                    className="progress-fill" 
-                    style={{ width: `${course.progress[user.id] || 0}%` }}
-                  ></div>
-                </div>
+                <CircularProgress percentage={course.progress[user.id] || 0} size={50} strokeWidth={5} />
               </div>
-              <button 
+              <button
                 className="continue-btn"
                 onClick={() => handleContinue(course.id)}
               >
@@ -73,7 +92,13 @@ const Progress = ({ user }) => {
               </button>
             </div>
           </div>
-        ))}
+        )) : (
+          <div className="no-courses">
+            <p>You haven't enrolled in any courses yet.</p>
+            {/* We can link to the new courses page if we had a router link here, 
+                but for now just a message is fine or a button that navigates via props if needed */}
+          </div>
+        )}
       </div>
 
       {selectedCourse && renderTopics()}

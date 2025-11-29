@@ -7,14 +7,19 @@ import AdminDashboard from './pages/AdminDashboard';
 import './App.css';
 
 function App() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem('user');
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
 
   const handleLogin = (userData) => {
     setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
   };
 
   const handleLogout = () => {
     setUser(null);
+    localStorage.removeItem('user');
   };
 
   return (
@@ -22,32 +27,32 @@ function App() {
       <div className="App">
         <Routes>
           <Route path="/" element={user ? (
-            user.role === 'student' ? 
-              <Navigate to="/student-dashboard" /> : 
-            user.role === 'teacher' ? 
-              <Navigate to="/teacher-dashboard" /> :
-            user.role === 'admin' ?
-              <Navigate to="/admin-dashboard" /> :
-              <Navigate to="/" />
+            user.role === 'student' ?
+              <Navigate to="/student-dashboard" /> :
+              user.role === 'teacher' ?
+                <Navigate to="/teacher-dashboard" /> :
+                user.role === 'admin' ?
+                  <Navigate to="/admin-dashboard" /> :
+                  <Navigate to="/" />
           ) : (
             <Login onLogin={handleLogin} />
           )} />
-          
+
           <Route path="/student-dashboard/*" element={
-            user && (user.role === 'student' || user.role === 'admin') ? 
-              <StudentDashboard user={user} onLogout={handleLogout} /> : 
+            user && (user.role === 'student' || user.role === 'admin') ?
+              <StudentDashboard user={user} onLogout={handleLogout} /> :
               <Navigate to="/" />
           } />
-          
+
           <Route path="/teacher-dashboard/*" element={
-            user && (user.role === 'teacher' || user.role === 'admin') ? 
-              <TeacherDashboard user={user} onLogout={handleLogout} /> : 
+            user && (user.role === 'teacher' || user.role === 'admin') ?
+              <TeacherDashboard user={user} onLogout={handleLogout} /> :
               <Navigate to="/" />
           } />
-          
+
           <Route path="/admin-dashboard/*" element={
-            user && user.role === 'admin' ? 
-              <AdminDashboard user={user} /> : 
+            user && user.role === 'admin' ?
+              <AdminDashboard user={user} /> :
               <Navigate to="/" />
           } />
         </Routes>

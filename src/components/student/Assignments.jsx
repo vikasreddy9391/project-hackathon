@@ -1,61 +1,69 @@
 import React, { useState, useEffect } from 'react';
-import { courses } from '../../data/demoData';
 import '../../styles/StudentComponents.css';
 import DatabaseService from '../../services/DatabaseService';
 import FileStorageService from '../../services/FileStorageService';
 
 const Assignments = ({ user }) => {
-  const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [assignments, setAssignments] = useState([]);
-  
-  // Load assignments from database
+  const [courses, setCourses] = useState([]);
+
+  // Load assignments and courses from database
   useEffect(() => {
-    // Get initial assignments
-    const loadAssignments = async () => {
+    // Get initial data
+    const loadData = async () => {
       try {
         const studentAssignments = await DatabaseService.getStudentAssignments(user.id);
         setAssignments(studentAssignments);
+        setCourses(DatabaseService.getCourses());
       } catch (error) {
-        console.error('Error loading assignments:', error);
+        console.error('Error loading data:', error);
       }
     };
-    
-    loadAssignments();
-    
-    // Subscribe to assignment changes
-    const unsubscribe = DatabaseService.subscribe('assignments', () => {
-      loadAssignments();
-    });
-    
+
+    loadData();
+
+    // Subscribe to changes
+    const unsubscribeAssignments = DatabaseService.subscribe('assignments', () => loadData());
+    const unsubscribeCourses = DatabaseService.subscribe('courses', (updatedCourses) => setCourses(updatedCourses));
+
     // Cleanup subscription on unmount
-    return () => unsubscribe();
+    return () => {
+      unsubscribeAssignments();
+      unsubscribeCourses();
+    };
   }, [user.id]);
 
-  const handleFileChange = (e) => {
+  const handleFileChange = (e, assignmentId) => {
     const file = e.target.files[0];
     if (file) {
       if (file.type !== 'application/pdf') {
         alert('Please upload a PDF file only');
         return;
       }
-      if (file.size > 20 * 1024 * 1024) { // 20MB in bytes
-        alert('File size exceeds 20MB limit');
+      if (file.size > 2 * 1024 * 1024) { // 2MB limit for localStorage
+        alert('For this demo, file size is limited to 2MB to save storage space.');
         return;
       }
-      setSelectedFile(file);
+      setSelectedFiles(prev => ({
+        ...prev,
+        [assignmentId]: file
+      }));
     }
   };
 
   const handleAssignmentSubmit = (assignmentId) => {
+    const selectedFile = selectedFiles[assignmentId];
+
     if (!selectedFile) {
       alert('Please select a file to upload');
       return;
     }
 
     setSubmitting(true);
-    
+
     // Upload the file first
     FileStorageService.uploadFile(selectedFile, {
       assignmentId,
@@ -72,18 +80,25 @@ const Assignments = ({ user }) => {
           studentId: user.id,
           studentName: user.name
         };
-        
+
         // Submit the assignment to the database
         DatabaseService.submitAssignment(assignmentId, submission);
-        
+
         setSubmitting(false);
-        setSelectedFile(null);
-        setSuccessMessage(`Assignment submitted successfully! Your PDF "${selectedFile.name}" is now visible to your teacher.`);
-        
-        // Clear success message after 3 seconds
+
+        // Clear only this assignment's file selection
+        setSelectedFiles(prev => {
+          const newFiles = { ...prev };
+          delete newFiles[assignmentId];
+          return newFiles;
+        });
+
+        setSuccessMessage(`Assignment submitted successfully! Notification sent to vikasreddy9391@gmail.com.`);
+
+        // Clear success message after 5 seconds
         setTimeout(() => {
           setSuccessMessage('');
-        }, 3000);
+        }, 5000);
       })
       .catch(error => {
         console.error('Error uploading file:', error);
@@ -103,8 +118,6 @@ const Assignments = ({ user }) => {
       return assignment.studentSubmission && assignment.studentSubmission.submitted;
     });
   };
-  
-  // This function is already defined above, removing duplicate declaration
 
   const pendingAssignments = getPendingAssignments();
   const submittedAssignments = getSubmittedAssignments();
@@ -125,22 +138,24 @@ const Assignments = ({ user }) => {
           <div className="assignment-list">
             {pendingAssignments.map(assignment => {
               const course = courses.find(c => c.id === assignment.courseId);
+              const selectedFile = selectedFiles[assignment.id];
+
               return (
                 <div key={assignment.id} className="assignment-item">
                   <div className="assignment-title">{assignment.title}</div>
                   <div className="assignment-course">{course?.title}</div>
                   <div className="assignment-description">{assignment.description}</div>
                   <div className="assignment-due">Due: {assignment.dueDate}</div>
-                  
+
                   <div className="assignment-upload">
                     <div className="file-upload-container">
                       <label className="file-upload-label">
                         <span className="upload-icon">📎</span>
                         {selectedFile ? selectedFile.name : 'Choose PDF file'}
-                        <input 
-                          type="file" 
-                          accept=".pdf" 
-                          onChange={handleFileChange}
+                        <input
+                          type="file"
+                          accept=".pdf"
+                          onChange={(e) => handleFileChange(e, assignment.id)}
                           className="file-input"
                           style={{ display: 'none' }}
                         />
@@ -153,7 +168,7 @@ const Assignments = ({ user }) => {
                         </div>
                       )}
                     </div>
-                    <button 
+                    <button
                       className="submit-btn"
                       onClick={() => handleAssignmentSubmit(assignment.id)}
                       disabled={submitting || !selectedFile}
@@ -166,7 +181,11 @@ const Assignments = ({ user }) => {
             })}
           </div>
         ) : (
-          <p className="no-items">No pending assignments</p>
+          <div className="empty-state">
+            <div className="empty-icon">📝</div>
+            <p className="no-items">No pending assignments</p>
+            <p className="empty-subtitle">You're all caught up! Great job!</p>
+          </div>
         )}
       </div>
 
@@ -182,28 +201,40 @@ const Assignments = ({ user }) => {
                   <div className="assignment-title">{assignment.title}</div>
                   <div className="assignment-course">{course?.title}</div>
                   <div className="assignment-description">{assignment.description}</div>
+
                   <div className="assignment-status">
                     <span className="status-label">Status:</span> Submitted
                   </div>
+
                   <div className="submission-file">
-                    <div className="pdf-icon">📄</div>
-                    <div className="file-name">{submission.fileName}</div>
-                    <button 
+                    <div className="file-info">
+                      <div className="pdf-icon">📄</div>
+                      <div className="file-name" title={submission.fileName}>{submission.fileName}</div>
+                    </div>
+                    <button
                       className="view-btn"
-                      onClick={() => window.open(submission.fileUrl, '_blank')}
+                      onClick={() => FileStorageService.viewFile(submission.fileUrl)}
                     >
                       View PDF
                     </button>
                   </div>
+
                   <div className="assignment-grade">
-                    <span className="grade-label">Grade:</span> {submission.grade ? `${submission.grade}/100` : 'Not graded yet'}
+                    <span className="grade-label">Grade</span>
+                    <span className={submission.grade ? 'grade-value' : 'grade-pending'}>
+                      {submission.grade ? `${submission.grade}/100` : 'Pending'}
+                    </span>
                   </div>
                 </div>
               );
             })}
           </div>
         ) : (
-          <p className="no-items">No submitted assignments</p>
+          <div className="empty-state">
+            <div className="empty-icon">📂</div>
+            <p className="no-items">No submitted assignments</p>
+            <p className="empty-subtitle">Complete assignments to see them here.</p>
+          </div>
         )}
       </div>
     </div>

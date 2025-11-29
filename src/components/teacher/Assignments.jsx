@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { studentAccounts as students } from '../../data/demoData';
 import '../../styles/TeacherComponents.css';
 import DatabaseService from '../../services/DatabaseService';
 import FileStorageService from '../../services/FileStorageService';
@@ -8,27 +7,30 @@ const Assignments = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
+  const [selectedCourse, setSelectedCourse] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [assignments, setAssignments] = useState([]);
-  
-  // Initialize with assignments from database
+  const [courses, setCourses] = useState([]);
+
   useEffect(() => {
-    // Get initial assignments
     setAssignments(DatabaseService.getAssignments());
-    
-    // Subscribe to assignment changes
-    const unsubscribe = DatabaseService.subscribe('assignments', (updatedAssignments) => {
+    setCourses(DatabaseService.getCourses());
+
+    const unsubscribeAssignments = DatabaseService.subscribe('assignments', (updatedAssignments) => {
       setAssignments(updatedAssignments);
     });
-    
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
+    const unsubscribeCourses = DatabaseService.subscribe('courses', (updatedCourses) => {
+      setCourses(updatedCourses);
+    });
+
+    return () => {
+      unsubscribeAssignments();
+      unsubscribeCourses();
+    };
   }, []);
-  
-  // Get all submissions from assignments
+
   const getSubmissions = () => {
     const allSubmissions = [];
-    
     assignments.forEach(assignment => {
       if (assignment.submissions) {
         Object.entries(assignment.submissions).forEach(([studentId, submission]) => {
@@ -48,154 +50,167 @@ const Assignments = () => {
         });
       }
     });
-    
     return allSubmissions;
   };
-  
+
   const submissions = getSubmissions();
 
   const handleCreateAssignment = (e) => {
     e.preventDefault();
-    
-    if (!title || !description || !dueDate) {
-      return;
-    }
-    
-    // Create new assignment using database service
+    if (!title || !description || !dueDate || !selectedCourse) return;
+
     DatabaseService.createAssignment({
       title,
       description,
       dueDate,
-      courseId: "course1", // Default to first course
+      courseId: selectedCourse,
       createdAt: new Date().toISOString()
     });
-    
-    // Reset form and show success message
+
     setTitle('');
     setDescription('');
     setDueDate('');
+    setSelectedCourse('');
     setSuccessMessage('Assignment created successfully!');
-    
-    // Clear success message after 3 seconds
-    setTimeout(() => {
-      setSuccessMessage('');
-    }, 3000);
+    setTimeout(() => setSuccessMessage(''), 3000);
   };
-  
+
   const handleGradeSubmission = (submissionId, grade) => {
-    // Parse the composite ID to get assignment and student IDs
-    const [assignmentId, studentId] = submissionId.split('_');
-    
-    // Update the grade in the database
+    // Correctly split assignmentId and studentId even if studentId contains underscores
+    const separatorIndex = submissionId.indexOf('_');
+    const assignmentId = submissionId.substring(0, separatorIndex);
+    const studentId = submissionId.substring(separatorIndex + 1);
+
     DatabaseService.gradeSubmission(assignmentId, studentId, grade);
-    
     setSuccessMessage(`Submission graded successfully!`);
-    
-    // Clear success message after 3 seconds
-    setTimeout(() => {
-      setSuccessMessage('');
-    }, 3000);
+    setTimeout(() => setSuccessMessage(''), 3000);
   };
 
   return (
-    <div className="assignments-section">
-      <h3>Create Assignment</h3>
-      
-      <form className="create-assignment-form" onSubmit={handleCreateAssignment}>
-        {successMessage && (
-          <div className="success-message" style={{ color: 'green', marginBottom: '15px' }}>
-            {successMessage}
-          </div>
-        )}
-        
-        <div className="form-row">
-          <div className="form-group">
-            <label htmlFor="title">Assignment Title</label>
-            <input
-              type="text"
-              id="title"
-              className="form-control"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter assignment title"
-              required
-            />
-          </div>
-          
-          <div className="form-group">
-            <label htmlFor="dueDate">Due Date</label>
-            <input
-              type="date"
-              id="dueDate"
-              className="form-control"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              required
-            />
-          </div>
-        </div>
-        
-        <div className="form-group">
-          <label htmlFor="description">Description</label>
-          <textarea
-            id="description"
-            className="form-control"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Enter assignment description"
-            required
-          ></textarea>
-        </div>
-        
-        <button type="submit" className="create-btn">Create Assignment</button>
-      </form>
-      
-      <h3>Student Submissions</h3>
-      
-      <div className="submissions-list">
-        {submissions.map(submission => (
-          <div key={submission.id} className="submission-item">
-            <div className="submission-student">{submission.studentName}</div>
-            <div className="submission-title">{submission.title}</div>
-            <div className="submission-date">
-              Submitted: {new Date(submission.submittedDate).toLocaleDateString()}
-            </div>
-            <div className="submission-file">
-              <div className="pdf-icon">📄</div>
-              <div className="file-name">
-                {submission.fileName || "Unnamed file"}
+    <div className="assignments-section fade-in">
+      <div className="section-header">
+        <h2>Assignments</h2>
+      </div>
+
+      <div className="assignments-grid-layout">
+        <div className="create-assignment-card glass-panel">
+          <h3>Create New Assignment</h3>
+          <form onSubmit={handleCreateAssignment}>
+            {successMessage && (
+              <div className="alert alert-success fade-in">
+                {successMessage}
               </div>
-              <button 
-                className="view-btn" 
-                onClick={() => submission.fileUrl ? window.open(submission.fileUrl, '_blank') : alert('PDF not available')}
+            )}
+
+            <div className="form-group">
+              <label className="form-label">Course</label>
+              <select
+                className="form-input"
+                value={selectedCourse}
+                onChange={(e) => setSelectedCourse(e.target.value)}
+                required
               >
-                View PDF
-              </button>
+                <option value="">Select a course...</option>
+                {courses.map(course => (
+                  <option key={course.id} value={course.id}>{course.title}</option>
+                ))}
+              </select>
             </div>
-            
-            <div className="grading-form">
+
+            <div className="form-group">
+              <label className="form-label">Assignment Title</label>
               <input
-                type="number"
-                className="grade-input"
-                placeholder="Grade"
-                min="0"
-                max="100"
-                defaultValue={submission.grade || ''}
-                id={`grade-${submission.id}`}
+                type="text"
+                className="form-input"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g., Python Basics Project"
+                required
               />
-              <button 
-                className="grade-btn"
-                onClick={() => handleGradeSubmission(submission.id, document.getElementById(`grade-${submission.id}`).value)}
-              >
-                Submit Grade
-              </button>
             </div>
+
+            <div className="form-group">
+              <label className="form-label">Due Date</label>
+              <input
+                type="date"
+                className="form-input"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Description</label>
+              <textarea
+                className="form-input"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Enter assignment details..."
+                rows="4"
+                required
+              ></textarea>
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-block">
+              Create Assignment
+            </button>
+          </form>
+        </div>
+
+        <div className="submissions-panel glass-panel">
+          <h3>Recent Submissions</h3>
+          <div className="submissions-list">
+            {submissions.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-icon">📝</div>
+                <p>No submissions to review</p>
+              </div>
+            ) : (
+              submissions.map(submission => (
+                <div key={submission.id} className="submission-item">
+                  <div className="submission-header">
+                    <div className="submission-info">
+                      <h4>{submission.title}</h4>
+                      <p className="student-name">{submission.studentName}</p>
+                      <span className="submission-date">
+                        {new Date(submission.submittedDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="submission-file">
+                      <button
+                        className="btn btn-sm btn-outline"
+                        onClick={() => FileStorageService.viewFile(submission.fileUrl)}
+                      >
+                        📄 View PDF
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grading-actions">
+                    <div className="grade-input-group">
+                      <input
+                        type="number"
+                        className="form-input sm"
+                        placeholder="Grade"
+                        min="0"
+                        max="100"
+                        defaultValue={submission.grade || ''}
+                        id={`grade-${submission.id}`}
+                      />
+                      <button
+                        className="btn btn-sm btn-primary"
+                        onClick={() => handleGradeSubmission(submission.id, document.getElementById(`grade-${submission.id}`).value)}
+                      >
+                        Submit
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
-        ))}
-        
-        {submissions.length === 0 && (
-          <div className="no-submissions">No submissions yet.</div>
-        )}
+        </div>
       </div>
     </div>
   );

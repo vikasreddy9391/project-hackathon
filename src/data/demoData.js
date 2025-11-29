@@ -3,16 +3,16 @@
 // Teacher demo account
 export const teacherAccount = {
   id: "teacher1",
-  email: "teacher@example.com",
+  email: "praveen@gmail.com",
   password: "teacher123",
-  name: "Goggineni Krishna Chaitanya",
+  name: "Praveen",
   role: "teacher"
 };
 
 // Admin demo account
 export const adminAccount = {
   id: "admin1",
-  email: "admin@example.com",
+  email: "admin@gmail.com",
   password: "admin123",
   name: "Admin",
   role: "admin"
@@ -21,52 +21,52 @@ export const adminAccount = {
 // Student demo accounts
 export const studentAccounts = [
   {
-    id: "student1",
-    email: "student1@example.com",
+    id: "2400032113",
+    email: "vikasreddy9391@gmail.com",
     password: "student123",
-    name: "Shiva Ram",
+    name: "Sai vikas",
     role: "student"
   },
   {
-    id: "student2",
-    email: "student2@example.com",
+    id: "2400032024",
+    email: "jagadeesh@gmail.com",
     password: "student123",
-    name: "Mobeen",
+    name: "jagadeesh",
     role: "student"
   },
   {
-    id: "student3",
-    email: "student3@example.com",
+    id: "2400032027",
+    email: "pranay@gmail.com",
     password: "student123",
-    name: "Harsha Sai",
+    name: "pranay",
     role: "student"
   },
   {
     id: "student4",
-    email: "student4@example.com",
+    email: "shiva@gmail.com",
     password: "student123",
-    name: "Aravind",
+    name: "shiva",
     role: "student"
   },
   {
     id: "student5",
-    email: "student5@example.com",
+    email: "aditya@gmail.com",
     password: "student123",
-    name: "Kalyan",
+    name: "aditya",
     role: "student"
   },
   {
     id: "student6",
-    email: "student6@example.com",
+    email: "vardhan@gmail.com",
     password: "student123",
     name: "Vardhan",
     role: "student"
   },
   {
     id: "student7",
-    email: "student7@example.com",
+    email: "prasad@gmail.com",
     password: "student123",
-    name: "Satish",
+    name: "PRASAD",
     role: "student"
   }
 ];
@@ -78,9 +78,9 @@ export const courses = [
     title: "Introduction to Programming",
     description: "Learn the basics of programming with Python",
     progress: {
-      student1: 75,
-      student2: 60,
-      student3: 85,
+      "2400032113": 75,
+      "2400032024": 60,
+      "2400032027": 85,
       student4: 45,
       student5: 90,
       student6: 30,
@@ -99,9 +99,9 @@ export const courses = [
     title: "Web Development Fundamentals",
     description: "Learn HTML, CSS, and JavaScript",
     progress: {
-      student1: 85,
-      student2: 70,
-      student3: 55,
+      "2400032113": 85,
+      "2400032024": 70,
+      "2400032027": 55,
       student4: 90,
       student5: 40,
       student6: 75,
@@ -120,9 +120,9 @@ export const courses = [
     title: "Data Structures and Algorithms",
     description: "Learn essential computer science concepts",
     progress: {
-      student1: 50,
-      student2: 65,
-      student3: 80,
+      "2400032113": 50,
+      "2400032024": 65,
+      "2400032027": 80,
       student4: 35,
       student5: 70,
       student6: 55,
@@ -141,9 +141,9 @@ export const courses = [
     title: "Database Management",
     description: "Learn SQL and database design",
     progress: {
-      student1: 60,
-      student2: 80,
-      student3: 45,
+      "2400032113": 60,
+      "2400032024": 80,
+      "2400032027": 45,
       student4: 75,
       student5: 55,
       student6: 90,
@@ -155,6 +155,48 @@ export const courses = [
       "Joins and Relationships",
       "Indexing and Optimization",
       "Transactions"
+    ]
+  },
+  {
+    id: "course5",
+    title: "English Literature",
+    description: "Explore classic literature and improve writing skills",
+    progress: {
+      "2400032113": 0,
+      "2400032024": 0,
+      "2400032027": 0,
+      student4: 0,
+      student5: 0,
+      student6: 0,
+      student7: 0
+    },
+    topics: [
+      "Literary Analysis",
+      "Creative Writing",
+      "Poetry",
+      "Drama",
+      "Novel Study"
+    ]
+  },
+  {
+    id: "course6",
+    title: "Advanced Mathematics",
+    description: "Master calculus, algebra, and geometry concepts",
+    progress: {
+      "2400032113": 0,
+      "2400032024": 0,
+      "2400032027": 0,
+      student4: 0,
+      student5: 0,
+      student6: 0,
+      student7: 0
+    },
+    topics: [
+      "Calculus",
+      "Linear Algebra",
+      "Probability",
+      "Statistics",
+      "Geometry"
     ]
   }
 ];
@@ -168,9 +210,9 @@ export const assignments = [
     courseId: "course1",
     dueDate: "2023-12-15",
     submissions: {
-      student1: { submitted: true, file: "calculator_alex.pdf", grade: 85 },
-      student2: { submitted: true, file: "calculator_jamie.pdf", grade: 78 },
-      student3: { submitted: true, file: "calculator_taylor.pdf", grade: 92 },
+      "2400032113": { submitted: true, file: "calculator_alex.pdf", grade: 85 },
+      "2400032024": { submitted: true, file: "calculator_jamie.pdf", grade: 78 },
+      "2400032027": { submitted: true, file: "calculator_taylor.pdf", grade: 92 },
       student4: { submitted: false },
       student5: { submitted: true, file: "calculator_casey.pdf", grade: 88 },
       student6: { submitted: false },
@@ -184,9 +226,9 @@ export const assignments = [
     courseId: "course2",
     dueDate: "2023-12-20",
     submissions: {
-      student1: { submitted: true, file: "portfolio_alex.pdf", grade: 90 },
-      student2: { submitted: true, file: "portfolio_jamie.pdf", grade: 82 },
-      student3: { submitted: false },
+      "2400032113": { submitted: true, file: "portfolio_alex.pdf", grade: 90 },
+      "2400032024": { submitted: true, file: "portfolio_jamie.pdf", grade: 82 },
+      "2400032027": { submitted: false },
       student4: { submitted: true, file: "portfolio_jordan.pdf", grade: 95 },
       student5: { submitted: false },
       student6: { submitted: true, file: "portfolio_riley.pdf", grade: 88 },
@@ -263,15 +305,15 @@ export const quizzes = [
 
 // Student quiz results
 export const quizResults = {
-  student1: [
+  "2400032113": [
     { quizId: "quiz1", score: 80, mistakes: ["q2"] },
     { quizId: "quiz2", score: 100, mistakes: [] }
   ],
-  student2: [
+  "2400032024": [
     { quizId: "quiz1", score: 100, mistakes: [] },
     { quizId: "quiz2", score: 50, mistakes: ["q1", "q2"] }
   ],
-  student3: [
+  "2400032027": [
     { quizId: "quiz1", score: 50, mistakes: ["q1", "q2"] },
     { quizId: "quiz2", score: 100, mistakes: [] }
   ],
