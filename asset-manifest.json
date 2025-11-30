@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/project-hackathon/static/css/main.7dd6cb39.css",
-    "main.js": "/project-hackathon/static/js/main.370191f3.js",
+    "main.js": "/project-hackathon/static/js/main.ea1a4c8c.js",
     "static/js/453.40d9963e.chunk.js": "/project-hackathon/static/js/453.40d9963e.chunk.js",
     "static/media/course_math.png": "/project-hackathon/static/media/course_math.4fbae22cb569976a6f00.png",
     "static/media/course_english.png": "/project-hackathon/static/media/course_english.c49cdfe040a8c01c3def.png",
@@ -14,11 +14,11 @@
     "static/media/course_database.png": "/project-hackathon/static/media/course_database.496c502db32207c930f5.png",
     "index.html": "/project-hackathon/index.html",
     "main.7dd6cb39.css.map": "/project-hackathon/static/css/main.7dd6cb39.css.map",
-    "main.370191f3.js.map": "/project-hackathon/static/js/main.370191f3.js.map",
+    "main.ea1a4c8c.js.map": "/project-hackathon/static/js/main.ea1a4c8c.js.map",
     "453.40d9963e.chunk.js.map": "/project-hackathon/static/js/453.40d9963e.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.7dd6cb39.css",
-    "static/js/main.370191f3.js"
+    "static/js/main.ea1a4c8c.js"
   ]
 }
