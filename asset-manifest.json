@@ -1,0 +1,24 @@
+{
+  "files": {
+    "main.css": "/project-hackathon/static/css/main.7dd6cb39.css",
+    "main.js": "/project-hackathon/static/js/main.370191f3.js",
+    "static/js/453.40d9963e.chunk.js": "/project-hackathon/static/js/453.40d9963e.chunk.js",
+    "static/media/course_math.png": "/project-hackathon/static/media/course_math.4fbae22cb569976a6f00.png",
+    "static/media/course_english.png": "/project-hackathon/static/media/course_english.c49cdfe040a8c01c3def.png",
+    "static/media/admin_banner.png": "/project-hackathon/static/media/admin_banner.006c68cb1cdb92f4777d.png",
+    "static/media/teacher_banner.png": "/project-hackathon/static/media/teacher_banner.fd0652db08c0b6032890.png",
+    "static/media/course_datastructures.png": "/project-hackathon/static/media/course_datastructures.5bd1f4ec57c0a2ff2114.png",
+    "static/media/course_webdev.png": "/project-hackathon/static/media/course_webdev.2b9314c88369dce700d0.png",
+    "static/media/study_illustration.png": "/project-hackathon/static/media/study_illustration.327dbff862ae9203c5b8.png",
+    "static/media/course_coding.png": "/project-hackathon/static/media/course_coding.903487f941e9c235c4ed.png",
+    "static/media/course_database.png": "/project-hackathon/static/media/course_database.496c502db32207c930f5.png",
+    "index.html": "/project-hackathon/index.html",
+    "main.7dd6cb39.css.map": "/project-hackathon/static/css/main.7dd6cb39.css.map",
+    "main.370191f3.js.map": "/project-hackathon/static/js/main.370191f3.js.map",
+    "453.40d9963e.chunk.js.map": "/project-hackathon/static/js/453.40d9963e.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.7dd6cb39.css",
+    "static/js/main.370191f3.js"
+  ]
+}
